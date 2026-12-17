@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 32" shape-rendering="crispEdges">
+  <!-- The far edge of the vortex. -->
+  <path fill="#d5b1ff" d="M13 2h12v2h4v2h2v3h2v3h2v8h-2v4h-3v3h-4v2H15v-1h-4v-3H8v-4H6v-9h2V8h2V5h3z"/>
+  <path fill="#2d165a" d="M15 3h10v2h4v3h2v4h2v8h-2v3h-3v3h-3v2H15v-2h-4v-3H9v-3H7v-8h2V9h2V6h4z"/>
+  <path fill="#7131cb" d="M15 5h10v2h3v2h2v4h1v6h-2v4h-4v3H15v-2h-3v-3h-2v-9h2V8h3z"/>
+  <path fill="#c071ff" d="M15 6h10v2h2v2h2v3h-3v-2H14v4h-3v-4h2V8h2z"/>
+  <path fill="#f3c5ff" d="M16 7h7v1h-7zm-3 2h3v2h-3zm-1 2h1v3h-1z"/>
+  <path fill="#110d28" d="M16 9h8v2h2v3h2v5h-2v2h-2v2h-8v-1h-2v-3h-2v-5h2v-3h2z"/>
+  <!-- Stepped arcs run across the core and flare beyond it. -->
+  <path fill="#2d165a" d="M1 18h2v-2h3v-2h4v3H7v2h5v-1h6v-1h6v-2h5v-2h4v-2h2v-1h-3V8h5v1h2v4h-2v2h-3v2h-5v2h-5v2h-6v1h-7v1H4v-1H1z"/>
+  <path fill="#aa52ff" d="M2 18h2v-2h3v1H6v2h7v-1h6v-1h6v-2h5v-2h4v-2h2V9h2v4h-2v1h-2v2h-6v2h-4v1h-6v2H9v1H5v-1H2z"/>
+  <path fill="#ffbaf1" d="M5 19h8v-1h6v-1h6v-2h5v-1h3v1h-2v1h-4v2h-6v1h-6v1H5z"/>
+  <path fill="#8a39e5" d="M6 2h1v2h2v1H7v2H6V5H4V4h2zM34 21h1v2h2v1h-2v2h-1v-2h-2v-1h2zM9 27h2v2H9zm22-25h2v2h-2z"/>
+  <path fill="#f06ecc" d="M2 10h2v2H2zm26 18h2v2h-2zM24 4h2v1h-2z"/>
+</svg>
