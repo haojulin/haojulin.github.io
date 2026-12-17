@@ -14,13 +14,13 @@
   const iterations = 50;
   const positions = { wall: designs.wall.start, bridge: designs.bridge.start };
   const initialLayouts = {};
-  const rescue = createRescue({ experiment, beam, cat, position, save, paintWall, reducedMotion });
+  const rescue = createRescue({ experiment, beam, cat, save, paintWall, reducedMotion });
   let hasLayout = false;
   let mode, width, height, scale, margin, w, h, inside;
   let frame, messageTimer;
 
   function selectMode(next) {
-    if (next === mode) return;
+    if (next === mode || experiment.dataset.phase) return;
     mode = experiment.dataset.design = next;
     const wall = mode === 'wall';
     for (const b of buttons) b.setAttribute('aria-pressed', b.dataset.mode === mode);
@@ -122,12 +122,8 @@
   }
 
   function optimize(first = false) {
+    if (experiment.dataset.phase) return;
     cancelAnimationFrame(frame);
-    if (experiment.dataset.phase) {
-      rescue.clear();
-      ctx.clearRect(0, 0, beam.width, h);
-      hasLayout = false;
-    }
     const current = positions[mode] = position.valueAsNumber;
     const budget = material.valueAsNumber;
     const point = designs[mode].load(current);
@@ -145,7 +141,7 @@
     const initial = current === designs[mode].start && material.value === material.defaultValue;
     if (!budget) {
       clearTimeout(messageTimer);
-      // Switching modes at zero can leave the new scene without a frame to break.
+      // The slider can reach zero before the first frame has been drawn.
       if (!hasLayout) {
         const seed = createModel(mode, current, +material.defaultValue / 100);
         for (let i = 0; i < 6; i++) seed.step();
@@ -226,16 +222,27 @@
   buttons.forEach(b => b.addEventListener('click', () => selectMode(b.dataset.mode)));
   position.addEventListener('input', () => optimize());
   material.addEventListener('input', () => optimize());
-  function reset() {
-    const restore = experiment.dataset.phase === 'waiting';
-    if (document.activeElement === save) material.focus({ preventScroll: true });
+  function reset(first = false) {
     position.value = designs[mode].start;
     material.value = material.defaultValue;
-    optimize(restore);
-    if (restore) rescue.rebuild(() => say('Thanks!'));
+    optimize(first);
   }
-  save.addEventListener('click', reset);
-  document.querySelector('#reset').addEventListener('click', reset);
+  document.querySelector('#reset').addEventListener('click', () => {
+    if (!experiment.dataset.phase) reset();
+  });
+  save.addEventListener('click', () => {
+    if (experiment.dataset.phase !== 'waiting') return;
+    const returnFocus = document.activeElement === save;
+    rescue.clear();
+    ctx.clearRect(0, 0, beam.width, h);
+    reset(true);
+    rescue.rebuild(() => {
+      say('Thanks!');
+      if (returnFocus && (document.activeElement === save || document.activeElement === document.body)) {
+        material.focus({ preventScroll: true });
+      }
+    });
+  });
   document.querySelector('#help').addEventListener('click', () => dialog.showModal());
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {

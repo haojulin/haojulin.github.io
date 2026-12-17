@@ -93,7 +93,8 @@ h1 span { color: #f9822d; text-shadow: 0 4px #e2b589 }
   border: 2px solid var(--ink); border-radius: 8px; box-shadow: 0 3px var(--ink);
 }
 .switch button { padding: 6px 18px; border-radius: 4px; font-size: 15px; font-weight: 600 }
-.switch button:hover { background: #deedff }
+.switch button:enabled:hover { background: #deedff }
+.switch button:disabled { cursor: default; opacity: .65 }
 .switch button[aria-pressed="true"] { background: #226bce; color: white }
 .span {
   position: absolute; left: 4%; bottom: var(--ground); width: 92%;
@@ -168,6 +169,11 @@ h1 span { color: #f9822d; text-shadow: 0 4px #e2b589 }
 /* At zero budget the action takes place in the same coordinates as the solver. */
 .jumping, .lifebuoy, .stars, .dizzy, #save[hidden] { display: none }
 [data-phase] .span { pointer-events: none }
+[data-phase="falling"] .controls {
+  pointer-events: none; opacity: 0; visibility: hidden;
+  transition: opacity .2s .7s, visibility 0s .9s;
+}
+[data-phase="waiting"] .controls, [data-phase="rebuilding"] .controls { display: none }
 #cat[data-pose] { bottom: auto; transform: translate(-50%, -50%) }
 #cat[data-pose] svg { margin-left: 6.25% }
 #cat[data-pose] :is(.sitting, .climbing), #cat[data-pose] #bubble { display: none }

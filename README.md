@@ -7,7 +7,7 @@ A personal research homepage for [haojulin.github.io](https://github.com/haojuli
 - **Climbing wall** — Drag the cat up or down or select one of eight holds. The climbing panel stays solid. Only the supports behind it use the material budget.
 - **Bridge** — Move the cat horizontally to change where it loads the bridge.
 - The arrow keys move the cat when the structure has focus. The material slider ranges from 0% to 100%. Switching structures preserves the budget and each cat position.
-- **Try 0%** — The climbing wall crumbles and the cat lands with spinning eyes. On the bridge, the cat splashes into the water. Choose **Save me** or the reset button to restore 40% and the starting position for the current structure. With reduced motion enabled, the scene skips straight to the rescue.
+- **Try 0%** — The climbing wall crumbles and the cat lands with spinning eyes. On the bridge, the cat splashes into the water. The material bar disappears as the cat lands. Choose **Save me** to bring back the controls, restore 40% and return the cat to its starting position. With reduced motion enabled, the scene skips straight to the rescue.
 
 ## How it works
 

@@ -1,8 +1,9 @@
 // The zero-budget scene is a playful animation, separate from the static FEM.
-function createRescue({ experiment, beam, cat, position, save, paintWall, reducedMotion }) {
+function createRescue({ experiment, beam, cat, save, paintWall, reducedMotion }) {
   const ctx = beam.getContext('2d');
   const sprite = cat.querySelector('svg');
   const status = document.querySelector('#rescue-status');
+  const controls = experiment.querySelectorAll('input, button:not(#save)');
   const clamp = n => Math.max(0, Math.min(1, n));
   const mix = (a, b, p) => a + (b - a) * p;
   let frame, home;
@@ -25,7 +26,7 @@ function createRescue({ experiment, beam, cat, position, save, paintWall, reduce
     const area = beam.getBoundingClientRect();
     home = { left: cat.style.left, top: cat.style.top };
     experiment.dataset.phase = phase;
-    position.disabled = true;
+    for (const control of controls) control.disabled = true;
     return {
       wall,
       x: (box.left - area.left + (wall ? 13 / 32 : .5) * box.width) / area.width,
@@ -52,7 +53,7 @@ function createRescue({ experiment, beam, cat, position, save, paintWall, reduce
     beam.style.translate = beam.style.clipPath = '';
     save.hidden = true;
     status.textContent = '';
-    position.disabled = false;
+    for (const control of controls) control.disabled = false;
     home = null;
   }
 
@@ -137,6 +138,7 @@ function createRescue({ experiment, beam, cat, position, save, paintWall, reduce
   }
 
   function collapse() {
+    const previousFocus = document.activeElement;
     const start = begin('falling');
     const { wall, landing } = start;
     const pieces = fragments(wall, start.x);
@@ -175,6 +177,10 @@ function createRescue({ experiment, beam, cat, position, save, paintWall, reduce
       cat.style.translate = wall ? '0 -46%' : '0 -25%';
       sprite.style.transform = '';
       save.hidden = false;
+      if (experiment.contains(previousFocus) &&
+          (document.activeElement === previousFocus || document.activeElement === document.body)) {
+        save.focus({ preventScroll: true });
+      }
       status.textContent = 'Choose Save me to restore the structure and the cat.';
     });
   }
