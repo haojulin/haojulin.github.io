@@ -31,6 +31,13 @@ test('a centered load deflects less as the material budget increases', () => {
 });
 
 for (const kind of ['bridge', 'wall']) {
+  test(kind + ' supports a 1% budget and excludes zero from the static solve', () => {
+    const position = designs[kind].start;
+    assert.throws(() => createModel(kind, position, 0), RangeError);
+    const light = optimize(kind, position, .01);
+    assert.ok(light.density.every(value => value >= 0 && value <= 1));
+  });
+
   test(kind + ' at 100% fills all available space and is stiffer than at 99%', () => {
     const position = designs[kind].start;
     const solid = createModel(kind, position, 1);

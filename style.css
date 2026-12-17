@@ -151,7 +151,7 @@ h1 span { color: #f9822d; text-shadow: 0 4px #e2b589 }
 }
 #material::-webkit-slider-runnable-track {
   height: 8px; border: 2px solid var(--ink); border-radius: 3px;
-  background: linear-gradient(to right, #4197f6 var(--fill,20%), #e1ebf1 var(--fill,20%));
+  background: linear-gradient(to right, #4197f6 var(--fill,40%), #e1ebf1 var(--fill,40%));
 }
 #material::-webkit-slider-thumb {
   margin-top: -7px; appearance: none; width: 15px; height: 18px;
@@ -164,6 +164,33 @@ h1 span { color: #f9822d; text-shadow: 0 4px #e2b589 }
 #reset .icon { width: 22px; height: 22px }
 #help { margin-left: -9px; font: 27px/1 var(--pixel) }
 .controls button:hover, .close:hover { background: #d9eeff }
+
+/* At zero budget the action takes place in the same coordinates as the solver. */
+.jumping, .lifebuoy, .stars, .dizzy, #save[hidden] { display: none }
+[data-phase] .span { pointer-events: none }
+#cat[data-pose] { bottom: auto; transform: translate(-50%, -50%) }
+#cat[data-pose] svg { margin-left: 6.25% }
+#cat[data-pose] :is(.sitting, .climbing), #cat[data-pose] #bubble { display: none }
+#cat[data-pose="jump"] .jumping,
+#cat[data-pose="float"] .lifebuoy,
+#cat[data-pose="land"] :is(.sitting, .stars) { display: inline }
+[data-design="wall"]:is([data-phase="falling"], [data-phase="waiting"]) #cat[data-pose] .dizzy { display: inline }
+.dizzy use { animation: spin .9s linear infinite }
+[data-phase="waiting"] #cat[data-pose="float"] svg { animation: drift 1.9s ease-in-out infinite }
+[data-phase="waiting"] .stars { animation: twinkle .85s ease-in-out infinite alternate }
+#save {
+  position: absolute; left: 50%; bottom: calc(var(--ground) + clamp(92px, 8vw, 117px));
+  translate: -50% 0; width: max-content;
+  font: 28px/1 var(--pixel); background: #ffce65; color: var(--ink);
+  animation: appear .25s ease-out;
+}
+#save:hover { background: #ffdd8f }
+#save svg { animation: pulse 1.25s ease-out infinite }
+@keyframes spin { to { transform: rotate(1turn) } }
+@keyframes drift { 50% { transform: translateY(4%) rotate(-3deg) } }
+@keyframes twinkle { to { transform: translateY(-2px); opacity: .65 } }
+@keyframes appear { from { scale: .75; opacity: 0 } 70% { scale: 1.08 } }
+@keyframes pulse { 10%, 30% { scale: 1.13 } 0%, 19%, 42%, 100% { scale: 1 } }
 
 /* Research and publications */
 .section { padding-top: 68px; padding-bottom: 10px }

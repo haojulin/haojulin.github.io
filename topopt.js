@@ -14,6 +14,9 @@ const designs = {
 
 // Degrees of freedom are ordered by column so the stiffness matrix has a narrow band.
 function createModel(kind, position, fraction) {
+  if (!(fraction > 0 && fraction <= 1)) {
+    throw new RangeError('The solver needs a material fraction in (0, 1].');
+  }
   const {width, height, load: pointAt} = designs[kind];
   const wall = kind === 'wall';
   const stride = 2 * (height + 1);

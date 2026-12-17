@@ -7,11 +7,15 @@
   const position = document.querySelector('#position');
   const material = document.querySelector('#material');
   const volume = document.querySelector('#volume');
+  const save = document.querySelector('#save');
   const dialog = document.querySelector('#explanation');
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const ctx = beam.getContext('2d');
   const iterations = 50;
   const positions = { wall: designs.wall.start, bridge: designs.bridge.start };
+  const initialLayouts = {};
+  const rescue = createRescue({ experiment, beam, cat, position, save, paintWall, reducedMotion });
+  let hasLayout = false;
   let mode, width, height, scale, margin, w, h, inside;
   let frame, messageTimer;
 
@@ -28,6 +32,7 @@
     w = width * scale;
     h = height * scale;
     inside = new Uint8Array(w * h);
+    hasLayout = false;
     beam.width = w + (wall ? (margin + 2) * scale : 0);
     beam.height = h;
     beam.setAttribute('aria-label', wall ? 'Supports behind the climbing wall' : 'A simply supported bridge');
@@ -42,10 +47,10 @@
   }
 
   // A fixed orange panel covers the stair-stepped boundary of the square mesh.
-  function paintWall() {
+  function paintWall(target = ctx) {
     function block(x, y, dx, dy, color) {
-      ctx.fillStyle = color;
-      ctx.fillRect(Math.round(x), Math.round(y), dx, dy);
+      target.fillStyle = color;
+      target.fillRect(Math.round(x), Math.round(y), dx, dy);
     }
     const edge = '#26283c';
     const offset = margin * scale;
@@ -73,7 +78,9 @@
   }
 
   // Sample the density field at pixel centers, then light the exposed edges.
-  function paint(density) {
+  function paint(density, fraction) {
+    // Very light designs may have no cells above the usual display threshold.
+    const threshold = Math.min(.4, fraction * 1.6);
     const cell = (x, y) => density[Math.max(0, Math.min(height - 1, y)) * width
       + Math.max(0, Math.min(width - 1, x))];
     for (let y = 0; y < h; y++) {
@@ -82,7 +89,7 @@
         const u = (x + .5) / scale - .5, i = Math.floor(u), a = u - i;
         const top = cell(i, j) * (1 - a) + cell(i + 1, j) * a;
         const bottom = cell(i, j + 1) * (1 - a) + cell(i + 1, j + 1) * a;
-        inside[y * w + x] = (1 - b) * top + b * bottom >= .4;
+        inside[y * w + x] = (1 - b) * top + b * bottom >= threshold;
       }
     }
     ctx.clearRect(0, 0, beam.width, h);
@@ -105,6 +112,7 @@
       ctx.fillRect(x + margin * scale, y, 1, 1);
     }
     if (mode === 'wall') paintWall();
+    hasLayout = true;
   }
 
   function say(text) {
@@ -115,6 +123,11 @@
 
   function optimize(first = false) {
     cancelAnimationFrame(frame);
+    if (experiment.dataset.phase) {
+      rescue.clear();
+      ctx.clearRect(0, 0, beam.width, h);
+      hasLayout = false;
+    }
     const current = positions[mode] = position.valueAsNumber;
     const budget = material.valueAsNumber;
     const point = designs[mode].load(current);
@@ -128,20 +141,43 @@
     material.setAttribute('aria-valuetext', volume.value);
     const fill = (budget - material.min) / (material.max - material.min);
     material.style.setProperty('--fill', fill * 100 + '%');
-    const model = createModel(mode, current, budget / 100);
+    const fraction = budget / 100;
+    const initial = current === designs[mode].start && material.value === material.defaultValue;
+    if (!budget) {
+      clearTimeout(messageTimer);
+      // Switching modes at zero can leave the new scene without a frame to break.
+      if (!hasLayout) {
+        const seed = createModel(mode, current, +material.defaultValue / 100);
+        for (let i = 0; i < 6; i++) seed.step();
+        paint(seed.density, +material.defaultValue / 100);
+      }
+      rescue.collapse();
+      hasLayout = false;
+      return;
+    }
+    if (initial && initialLayouts[mode]) {
+      paint(initialLayouts[mode], fraction);
+      if (!first) say('Meow!');
+      return;
+    }
+    const model = createModel(mode, current, fraction);
     if (budget === 100) {
-      paint(model.density);
+      paint(model.density, fraction);
       say('Solid!');
       return;
     }
     if (first && wall) paintWall();
     if (!first) say('Solving…');
+    // Keep the last structure visible while a fast slider drag restarts the solver.
+    const firstPaint = hasLayout ? 6 : 1;
     let iteration = 0;
     function tick() {
       model.step();
       iteration++;
-      if (iteration === iterations || (!reducedMotion.matches && (iteration < 12 || iteration % 3 === 0))) {
-        paint(model.density);
+      if (iteration === iterations && initial) initialLayouts[mode] = model.density;
+      if (iteration === iterations || (!reducedMotion.matches && iteration >= firstPaint
+        && (iteration < 12 || iteration % 3 === 0))) {
+        paint(model.density, fraction);
       }
       if (iteration < iterations) frame = requestAnimationFrame(tick);
       else if (!first) say(wall && current === designs.wall.max ? 'Made it!' : 'Meow!');
@@ -161,6 +197,7 @@
     return 1 + (first - y) / (first - designs.wall.load(2).y);
   }
   function move(event) {
+    if (position.disabled) return;
     const next = Math.round(pointerPosition(event) + offset);
     const value = Math.max(+position.min, Math.min(+position.max, next));
     if (position.valueAsNumber === value) return;
@@ -168,7 +205,7 @@
     optimize();
   }
   scene.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return;
+    if (position.disabled || !event.isPrimary || event.button !== 0) return;
     event.preventDefault();
     scene.setPointerCapture(event.pointerId);
     const box = cat.getBoundingClientRect();
@@ -189,11 +226,16 @@
   buttons.forEach(b => b.addEventListener('click', () => selectMode(b.dataset.mode)));
   position.addEventListener('input', () => optimize());
   material.addEventListener('input', () => optimize());
-  document.querySelector('#reset').addEventListener('click', () => {
+  function reset() {
+    const restore = experiment.dataset.phase === 'waiting';
+    if (document.activeElement === save) material.focus({ preventScroll: true });
     position.value = designs[mode].start;
     material.value = material.defaultValue;
-    optimize();
-  });
+    optimize(restore);
+    if (restore) rescue.rebuild(() => say('Thanks!'));
+  }
+  save.addEventListener('click', reset);
+  document.querySelector('#reset').addEventListener('click', reset);
   document.querySelector('#help').addEventListener('click', () => dialog.showModal());
   dialog.querySelector('.close').addEventListener('click', () => dialog.close());
   dialog.addEventListener('click', event => {
