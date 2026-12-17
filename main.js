@@ -2,7 +2,7 @@
   const experiment = document.querySelector('.experiment');
   const buttons = experiment.querySelectorAll('[data-mode]');
   const beam = document.querySelector('#beam');
-  const cat = document.querySelector('#cat');
+  const mascot = document.querySelector('#mascot');
   const bubble = document.querySelector('#bubble');
   const position = document.querySelector('#position');
   const material = document.querySelector('#material');
@@ -14,7 +14,9 @@
   const iterations = 50;
   const positions = { wall: designs.wall.start, bridge: designs.bridge.start };
   const initialLayouts = {};
-  const rescue = createRescue({ experiment, beam, cat, save, paintWall, reducedMotion });
+  const naiwa = createNaiwa(mascot.querySelector('#naiwa'), reducedMotion);
+  const climber = createClimber(mascot, reducedMotion, naiwa);
+  const rescue = createRescue({ experiment, beam, mascot, naiwa, save, paintWall, reducedMotion });
   let hasLayout = false;
   let mode, width, height, scale, margin, w, h, inside;
   let frame, messageTimer;
@@ -39,10 +41,9 @@
     position.min = design.min;
     position.max = design.max;
     position.value = positions[mode];
-    position.setAttribute('aria-label', wall ? 'Climbing hold' : 'Cat position across the bridge');
+    position.setAttribute('aria-label', wall ? 'Naiwa’s climbing hold' : 'Cat position across the bridge');
     position.setAttribute('aria-orientation', wall ? 'vertical' : 'horizontal');
-    clearTimeout(messageTimer);
-    bubble.textContent = 'Drag me!';
+    clearMessage();
     optimize(true);
   }
 
@@ -115,10 +116,15 @@
     hasLayout = true;
   }
 
-  function say(text) {
+  function clearMessage() {
     clearTimeout(messageTimer);
+    bubble.textContent = 'Drag me!';
+  }
+
+  function say(text = mode === 'wall' ? 'Up we go!' : 'Meow!') {
+    clearMessage();
     bubble.textContent = text;
-    messageTimer = setTimeout(() => { bubble.textContent = 'Drag me!'; }, 1600);
+    messageTimer = setTimeout(clearMessage, 1600);
   }
 
   function optimize(first = false) {
@@ -126,11 +132,16 @@
     cancelAnimationFrame(frame);
     const current = positions[mode] = position.valueAsNumber;
     const budget = material.valueAsNumber;
-    const point = designs[mode].load(current);
     const wall = mode === 'wall';
-    cat.classList.toggle('beside-slope', wall && current < designs.wall.max - 1);
-    cat.style.left = (margin + point.x - (wall ? 1.4 : 0)) * scale / beam.width * 100 + '%';
-    cat.style.top = wall ? point.y / height * 100 + '%' : '';
+    if (wall) {
+      if (budget) climber.move(current, margin, first);
+      else climber.stop();
+    } else {
+      climber.stop();
+      mascot.classList.remove('summit', 'beside-slope');
+      mascot.style.left = current / width * 100 + '%';
+      mascot.style.top = '';
+    }
     position.setAttribute('aria-valuetext', wall ? 'Hold ' + current + ' of ' + position.max
       : Math.round(current / width * 100) + '% across the bridge');
     volume.value = budget + '%';
@@ -140,7 +151,7 @@
     const fraction = budget / 100;
     const initial = current === designs[mode].start && material.value === material.defaultValue;
     if (!budget) {
-      clearTimeout(messageTimer);
+      clearMessage();
       // The slider can reach zero before the first frame has been drawn.
       if (!hasLayout) {
         const seed = createModel(mode, current, +material.defaultValue / 100);
@@ -153,7 +164,7 @@
     }
     if (initial && initialLayouts[mode]) {
       paint(initialLayouts[mode], fraction);
-      if (!first) say('Meow!');
+      if (!first) say();
       return;
     }
     const model = createModel(mode, current, fraction);
@@ -176,13 +187,13 @@
         paint(model.density, fraction);
       }
       if (iteration < iterations) frame = requestAnimationFrame(tick);
-      else if (!first) say(wall && current === designs.wall.max ? 'Made it!' : 'Meow!');
+      else if (!first) say();
     }
     frame = requestAnimationFrame(tick);
   }
 
   // Move vertically between holds, horizontally along the bridge. Keep the
-  // initial grip offset when grabbing the cat by its ears instead of its paws.
+  // initial grip offset so the mascot stays under the pointer.
   const scene = beam.parentElement;
   let offset = 0;
   function pointerPosition(event) {
@@ -204,14 +215,14 @@
     if (position.disabled || !event.isPrimary || event.button !== 0) return;
     event.preventDefault();
     scene.setPointerCapture(event.pointerId);
-    const box = cat.getBoundingClientRect();
-    // Let taps on the next grip count even when a paw overlaps it.
+    const box = mascot.getBoundingClientRect();
+    // Let taps on the next grip count even when a foot overlaps it.
     const grabbed = event.clientX >= box.left && event.clientX <= box.right
       && event.clientY >= box.top && event.clientY <= box.bottom
       && (mode !== 'wall' || event.clientX < box.left + .56 * box.width
         || Math.abs(pointerPosition(event) - position.valueAsNumber) < .83);
     offset = grabbed ? position.valueAsNumber - pointerPosition(event) : 0;
-    say('Meow!');
+    say();
     move(event);
   });
   for (const type of ['pointermove', 'pointerup']) {
@@ -237,6 +248,7 @@
     ctx.clearRect(0, 0, beam.width, h);
     reset(true);
     rescue.rebuild(() => {
+      if (mode === 'wall') climber.move(positions.wall, margin, true);
       say('Thanks!');
       if (returnFocus && (document.activeElement === save || document.activeElement === document.body)) {
         material.focus({ preventScroll: true });

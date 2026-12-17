@@ -12,6 +12,8 @@
   <link rel="stylesheet" href="style.css">
   <script src="topopt.js" defer></script>
   <script src="scene.js" defer></script>
+  <script src="naiwa.js" defer></script>
+  <script src="climb.js" defer></script>
   <script src="rescue.js" defer></script>
   <script src="main.js" defer></script>
 </head>
@@ -57,61 +59,42 @@
         </div>
         <div class="span">
           <canvas id="beam" width="320" height="180" aria-label="Material layout behind a climbing wall"></canvas>
-          <div id="cat" aria-hidden="true">
+          <div id="mascot" aria-hidden="true">
             <span id="bubble">Drag me!</span>
             <svg viewBox="0 0 32 26" shape-rendering="crispEdges">
-              <g class="sitting">
-              <g class="tail">
-                <path fill="#090c14" d="M19 21h6v-3h1v-4h1v-1h3v1h1v5h-1v3h-2v2h-6v-1h-3z"/>
-                <path fill="#1c1e2b" d="M21 22h5v-3h1v-4h1v-1h2v5h-1v2h-2v2h-6z"/>
-                <path fill="#393c50" d="M28 14h2v1h-2zm-1 1h1v3h-1zm-1 4h1v2h-1z"/>
-              </g>
-              <path fill="#090c14" d="M8 12h12v2h2v3h1v2h1v5h-1v1H5v-1H4v-4h1v-3h1v-3h2z"/>
-              <path fill="#1c1e2b" d="M9 13h10v2h2v3h1v2h1v4H5v-4h1v-2h1v-3h2z"/>
-              <path fill="#393c50" d="M6 18h2v1H7v1H6zm-1 2h1v2H5zm15-2h1v2h-1zm-10 0h7v1h-2v1h-3v-1h-2zM6 22h2v1H6zm5 0h2v1h-2zm4 0h2v1h-2zm5 0h2v1h-2z"/>
-              <path fill="#090c14" d="M9 21h1v3H9zm9 0h1v3h-1zm-5 1h1v2h-1z"/>
-              </g>
-              <g class="climbing">
-                <g class="tail">
-                  <path fill="#090c14" d="M17 20h-6v1H6v-1H4v-3H3v-2H1v1H0v5h1v2h2v1h3v1h7v-1h4z"/>
-                  <path fill="#303345" d="M1 17h1v3h1v1h2v1h6v1H4v-1H2v-1H1z"/>
+              <g class="cat">
+                <g class="sitting">
+                  <g class="tail">
+                    <path fill="#090c14" d="M19 21h6v-3h1v-4h1v-1h3v1h1v5h-1v3h-2v2h-6v-1h-3z"/>
+                    <path fill="#1c1e2b" d="M21 22h5v-3h1v-4h1v-1h2v5h-1v2h-2v2h-6z"/>
+                    <path fill="#393c50" d="M28 14h2v1h-2zm-1 1h1v3h-1zm-1 4h1v2h-1z"/>
+                  </g>
+                  <path fill="#090c14" d="M8 12h12v2h2v3h1v2h1v5h-1v1H5v-1H4v-4h1v-3h1v-3h2z"/>
+                  <path fill="#1c1e2b" d="M9 13h10v2h2v3h1v2h1v4H5v-4h1v-2h1v-3h2z"/>
+                  <path fill="#393c50" d="M6 18h2v1H7v1H6zm-1 2h1v2H5zm15-2h1v2h-1zm-10 0h7v1h-2v1h-3v-1h-2zM6 22h2v1H6zm5 0h2v1h-2zm4 0h2v1h-2zm5 0h2v1h-2z"/>
+                  <path fill="#090c14" d="M9 21h1v3H9zm9 0h1v3h-1zm-5 1h1v2h-1z"/>
                 </g>
-                <path fill="#090c14" d="M9 14h12v-2h4v-1h3v1h1v3h-2v1h-3v4h2v1h2v-1h3v1h1v3h-2v1h-9v-1h-3v2h-6v-1h-2v-2H9z"/>
-                <path fill="#1c1e2b" d="M10 15h12v-2h3v2h-2v6h2v1h4v2h-7v-1h-5v2h-4v-1h-2v-2h-1z"/>
-                <path fill="#393c50" d="M10 18h1v3h-1zm1 3h2v1h-2zm3 2h3v1h-3zm11-11h3v1h-3zm4 9h2v1h-2z"/>
-              </g>
-              <g class="jumping">
-                <path fill="#090c14" d="M8 13h12v2h2v-2h2v-2h4v1h1v4h-2v2h-3v2h-4v2h2v3h-1v1h-5v-1h-1v-3h-3v3h-1v1H6v-1H5v-3h2v-2H4v-2H2v-2H0v-5h4v2h2v2h2z"/>
-                <path fill="#252637" d="M9 15h10v1h4v-2h2v-2h2v3h-2v2h-3v2h-4v4h2v2h-3v-1h-1v-3h-5v3H9v1H7v-2h2v-4H6v-2H3v-2H1v-3h2v2h2v2h4z"/>
-                <path fill="#f08f9b" d="M1 12h2v2H1zm24 0h2v2h-2zM7 23h2v2H7zm11 0h2v2h-2z"/>
-              </g>
-              <image href="assets/cat.svg" width="22" height="22" x="3" y="-2"/>
-              <g class="dizzy" fill="#ffdc65">
-                <defs>
-                  <path id="spiral" fill="none" stroke="#161625" stroke-width=".85" stroke-linecap="round"
-                    shape-rendering="geometricPrecision" d="M0 0C.15 0 .24 .3 0 .45S-.75 .5 -.9 0S-.74 -1.2 0 -1.35S1.65 -.98 1.8 0S1.23 2.1 0 2.25S-2.55 1.48 -2.7 0"/>
-                </defs>
-                <circle cx="10" cy="9" r="3.4"/>
-                <circle cx="18" cy="9" r="3.4"/>
-                <g transform="translate(10 9)"><use href="#spiral"/></g>
-                <g transform="translate(18 9) scale(-1 1)"><use href="#spiral"/></g>
-              </g>
-              <g class="lifebuoy">
-                <path fill="#ecfcff" d="M-5 20h5v-1h28v1h5v1h-3v1h-6v1H4v-1h-6v-1h-3zM0 24h8v1H0zm19 0h7v1h-7z"/>
-                <path fill="#172338" d="M0 17h3v-2h3v1h16v-1h3v2h3v4h-3v1h-4v1H7v-1H3v-1H0z"/>
-                <path fill="#f56922" d="M1 18h3v-1h20v1h3v2h-3v1h-4v1H8v-1H4v-1H1z"/>
-                <path fill="#ffb543" d="M5 17h18v1H5zm5 1h8v1h-8z"/>
-                <path fill="#fffbe6" d="M5 17h4v4H5zm14 0h4v4h-4z"/>
-                <path fill="#11121c" d="M6 15h4v4H6zm12 0h4v4h-4z"/>
-                <path fill="#45465d" d="M7 16h2v1H7zm12 0h2v1h-2z"/>
-              </g>
-              <g class="stars" fill="#ffb52e" stroke="#ad5c22" stroke-width=".45">
-                <path d="M0 0h1v2h2v1H1v2H0V3h-2V2h2zm23-4h1v2h2v1h-2v2h-1v-2h-2v-1h2zm5 10h1v2h2v1h-2v2h-1V9h-2V8h2z"/>
+                <g class="jumping">
+                  <path fill="#090c14" d="M8 13h12v2h2v-2h2v-2h4v1h1v4h-2v2h-3v2h-4v2h2v3h-1v1h-5v-1h-1v-3h-3v3h-1v1H6v-1H5v-3h2v-2H4v-2H2v-2H0v-5h4v2h2v2h2z"/>
+                  <path fill="#252637" d="M9 15h10v1h4v-2h2v-2h2v3h-2v2h-3v2h-4v4h2v2h-3v-1h-1v-3h-5v3H9v1H7v-2h2v-4H6v-2H3v-2H1v-3h2v2h2v2h4z"/>
+                  <path fill="#f08f9b" d="M1 12h2v2H1zm24 0h2v2h-2zM7 23h2v2H7zm11 0h2v2h-2z"/>
+                </g>
+                <image href="assets/cat.svg" width="22" height="22" x="3" y="-2"/>
+                <g class="lifebuoy">
+                  <path fill="#ecfcff" d="M-5 20h5v-1h28v1h5v1h-3v1h-6v1H4v-1h-6v-1h-3zM0 24h8v1H0zm19 0h7v1h-7z"/>
+                  <path fill="#172338" d="M0 17h3v-2h3v1h16v-1h3v2h3v4h-3v1h-4v1H7v-1H3v-1H0z"/>
+                  <path fill="#f56922" d="M1 18h3v-1h20v1h3v2h-3v1h-4v1H8v-1H4v-1H1z"/>
+                  <path fill="#ffb543" d="M5 17h18v1H5zm5 1h8v1h-8z"/>
+                  <path fill="#fffbe6" d="M5 17h4v4H5zm14 0h4v4h-4z"/>
+                  <path fill="#11121c" d="M6 15h4v4H6zm12 0h4v4h-4z"/>
+                  <path fill="#45465d" d="M7 16h2v1H7zm12 0h2v1h-2z"/>
+                </g>
               </g>
             </svg>
+            <canvas id="naiwa" width="68" height="60"></canvas>
           </div>
-          <input id="position" aria-label="Cat position" aria-describedby="tip" type="range" min="1" max="8" step="1" value="6">
-          <span id="tip" class="sr-only">Drag the cat, tap the structure or use the arrow keys to move the load.</span>
+          <input id="position" aria-label="Naiwa’s climbing hold" aria-describedby="tip" type="range" min="1" max="8" step="1" value="6">
+          <span id="tip" class="sr-only">Drag Naiwa or the cat, tap the structure or use the arrow keys to move the load.</span>
         </div>
         <div class="controls">
           <label for="material">Material</label>
@@ -215,12 +198,12 @@
   <dialog id="explanation" aria-labelledby="explain-title">
     <button class="close" aria-label="Close" type="button" autofocus>×</button>
     <h2 id="explain-title">Where does the load go?</h2>
-    <p><strong>Climbing wall.</strong> Drag the cat up or down, or tap one of the eight holds. The orange panel stays solid. Only the blue supports behind it count toward the material budget.</p>
+    <p><strong>Climbing wall.</strong> Drag Naiwa up or down, or tap one of the eight holds. The orange panel stays solid. Only the blue supports behind it count toward the material budget.</p>
     <p><strong>Bridge.</strong> Move the cat across the span. The blue structure changes shape to carry its weight to the supports at each end.</p>
     <p>Between 1% and 99%, the optimizer redistributes material over 50 iterations to reduce <em>compliance</em>, a measure of flexibility. At 100% every square is full.</p>
-    <p>Try 0% to see the collapse animation. Choose <strong>Save me</strong> to rebuild at 40% and return the cat to its starting spot.</p>
+    <p>Try 0% to see the collapse animation. Choose <strong>Save me</strong> to rebuild at 40% and return Naiwa or the cat to its starting spot.</p>
     <p class="note">This JavaScript solver was written for this demo using the SIMP approach described by <a href="https://doi.org/10.1007/s00158-010-0594-7">Andreassen et al. (2011)</a>.</p>
-    <p class="note">Each model treats the cat as a single downward force. It ignores the structure’s own weight, buckling and material failure.</p>
+    <p class="note">Each model applies a single downward force at the position of Naiwa or the cat. It ignores the structure’s own weight, buckling and material failure.</p>
   </dialog>
 </body>
 </html>

@@ -86,7 +86,7 @@ h1 span { color: #f9822d; text-shadow: 0 4px #e2b589 }
 .button:active { transform: translateY(3px); box-shadow: 0 1px var(--ink) }
 
 /* The control stays put while the two structures change underneath it. */
-.experiment { position: relative; user-select: none }
+.experiment { position: relative; user-select: none; container-type: inline-size }
 .switch {
   position: absolute; top: 42px; left: 50%; transform: translateX(-50%); z-index: 2;
   display: flex; width: max-content; padding: 3px; background: var(--paper);
@@ -101,11 +101,11 @@ h1 span { color: #f9822d; text-shadow: 0 4px #e2b589 }
   aspect-ratio: 90 / 28; touch-action: pan-y;
 }
 #beam { display: block; width: 100%; height: 100%; image-rendering: pixelated }
-#cat {
+#mascot {
   position: absolute; left: 50%; bottom: calc(100% - 4px);
   width: clamp(78px, 21%, 119px); transform: translateX(-50%);
 }
-#cat svg { display: block; width: 100%; margin-left: 6.25%; overflow: visible }
+#mascot svg { display: block; width: 100%; margin-left: 6.25%; overflow: visible }
 .tail { transform-origin: 23px 22px; animation: flick 3.8s steps(2) infinite }
 @keyframes flick { 0%, 65%, 100% { transform: rotate(0) } 74%, 90% { transform: rotate(14deg) } 82% { transform: rotate(-7deg) } }
 #bubble {
@@ -127,15 +127,16 @@ h1 span { color: #f9822d; text-shadow: 0 4px #e2b589 }
 .span::after { content: ""; cursor: grab }
 .span:has(#position:focus-visible) { outline: 3px dashed var(--blue); outline-offset: 3px }
 .span:active::after { cursor: grabbing }
-[data-design="bridge"] .climbing, [data-design="wall"] .sitting { display: none }
+/* Allow toes to extend past the 64 × 52 pose while stepping up from the ground. */
+#naiwa { position: absolute; top: 0; left: 0; width: calc(100% * 68 / 64); image-rendering: pixelated }
+[data-design="bridge"] #naiwa, [data-design="wall"] #mascot svg { display: none }
 [data-design="wall"] .span { aspect-ratio: 64 / 36; touch-action: none }
-[data-design="wall"] #cat {
-  width: 19%; bottom: auto; transform: translate(-81.25%,-50%);
+[data-design="wall"] #mascot {
+  width: 23%; aspect-ratio: 64 / 52; bottom: auto; transform: translate(-70.3125%, -17.307692%);
 }
-[data-design="wall"] #cat svg { margin: 0 }
-.climbing .tail { transform-origin: 11px 22px }
-#cat.beside-slope #bubble { left: 24%; transform: translateX(-88%) }
-#cat.beside-slope #bubble::before, #cat.beside-slope #bubble::after { left: 80% }
+#mascot.summit #bubble { display: none }
+#mascot.beside-slope #bubble { left: 24%; transform: translateX(-88%) }
+#mascot.beside-slope #bubble::before, #mascot.beside-slope #bubble::after { left: 80% }
 [data-design="wall"] .span::after, [data-design="wall"] #position { height: calc(100% + 65px) }
 .controls {
   display: flex; align-items: center; justify-content: center; gap: 14px;
@@ -167,34 +168,28 @@ h1 span { color: #f9822d; text-shadow: 0 4px #e2b589 }
 .controls button:hover, .close:hover { background: #d9eeff }
 
 /* At zero budget the action takes place in the same coordinates as the solver. */
-.jumping, .lifebuoy, .stars, .dizzy, #save[hidden] { display: none }
+.jumping, .lifebuoy, #save[hidden] { display: none }
 [data-phase] .span { pointer-events: none }
 [data-phase="falling"] .controls {
   pointer-events: none; opacity: 0; visibility: hidden;
   transition: opacity .2s .7s, visibility 0s .9s;
 }
 [data-phase="waiting"] .controls, [data-phase="rebuilding"] .controls { display: none }
-#cat[data-pose] { bottom: auto; transform: translate(-50%, -50%) }
-#cat[data-pose] svg { margin-left: 6.25% }
-#cat[data-pose] :is(.sitting, .climbing), #cat[data-pose] #bubble { display: none }
-#cat[data-pose="jump"] .jumping,
-#cat[data-pose="float"] .lifebuoy,
-#cat[data-pose="land"] :is(.sitting, .stars) { display: inline }
-[data-design="wall"]:is([data-phase="falling"], [data-phase="waiting"]) #cat[data-pose] .dizzy { display: inline }
-.dizzy use { animation: spin .9s linear infinite }
-[data-phase="waiting"] #cat[data-pose="float"] svg { animation: drift 1.9s ease-in-out infinite }
-[data-phase="waiting"] .stars { animation: twinkle .85s ease-in-out infinite alternate }
+#mascot[data-pose] { bottom: auto; transform: translate(-50%, -50%) }
+#mascot[data-pose] .sitting, #mascot[data-pose] #bubble { display: none }
+#mascot[data-pose="jump"] .jumping,
+#mascot[data-pose="float"] .lifebuoy { display: inline }
+[data-phase="waiting"] #mascot[data-pose="float"] svg { animation: drift 1.9s ease-in-out infinite }
 #save {
   position: absolute; left: 50%; bottom: calc(var(--ground) + clamp(92px, 8vw, 117px));
   translate: -50% 0; width: max-content;
   font: 28px/1 var(--pixel); background: #ffce65; color: var(--ink);
   animation: appear .25s ease-out;
 }
+[data-design="wall"] #save { bottom: calc(var(--ground) + max(92px, 18.4cqw + 18px)) }
 #save:hover { background: #ffdd8f }
 #save svg { animation: pulse 1.25s ease-out infinite }
-@keyframes spin { to { transform: rotate(1turn) } }
 @keyframes drift { 50% { transform: translateY(4%) rotate(-3deg) } }
-@keyframes twinkle { to { transform: translateY(-2px); opacity: .65 } }
 @keyframes appear { from { scale: .75; opacity: 0 } 70% { scale: 1.08 } }
 @keyframes pulse { 10%, 30% { scale: 1.13 } 0%, 19%, 42%, 100% { scale: 1 } }
 
@@ -290,9 +285,9 @@ dialog a { color: var(--blue); text-decoration: underline }
   .experiment { padding-top: 213px }
   .experiment[data-design="wall"] { padding-top: 140px }
   .switch button { font-size: 14px; padding: 6px 15px }
-  #cat { width: 80px }
+  #mascot { width: 80px }
   #bubble { font-size: 22px; padding: 4px 10px; bottom: calc(100% + 6px) }
-  #cat.beside-slope #bubble { font-size: 18px; padding-inline: 5px; border-width: 2px }
+  #mascot.beside-slope #bubble { font-size: 18px; padding-inline: 5px; border-width: 2px }
   .span::after, #position { height: calc(100% + 110px) }
   .controls { gap: 9px; padding: 3px 7px 3px 11px; font-size: 14px }
   .lead { max-width: 350px; font-size: 16px; line-height: 1.48 }

@@ -1,7 +1,7 @@
 // The zero-budget scene is a playful animation, separate from the static FEM.
-function createRescue({ experiment, beam, cat, save, paintWall, reducedMotion }) {
+function createRescue({ experiment, beam, mascot, naiwa, save, paintWall, reducedMotion }) {
   const ctx = beam.getContext('2d');
-  const sprite = cat.querySelector('svg');
+  const cat = mascot.querySelector('svg');
   const status = document.querySelector('#rescue-status');
   const controls = experiment.querySelectorAll('input, button:not(#save)');
   const clamp = n => Math.max(0, Math.min(1, n));
@@ -19,37 +19,42 @@ function createRescue({ experiment, beam, cat, save, paintWall, reducedMotion })
     step(start);
   }
 
-  // Track the center of the head across the sitting and climbing poses.
+  // Track the center of each sprite across the sitting and climbing poses.
   function begin(phase) {
     const wall = experiment.dataset.design === 'wall';
-    const box = cat.getBoundingClientRect();
+    const box = mascot.getBoundingClientRect();
     const area = beam.getBoundingClientRect();
-    home = { left: cat.style.left, top: cat.style.top };
+    home = { left: mascot.style.left, top: mascot.style.top };
     experiment.dataset.phase = phase;
     for (const control of controls) control.disabled = true;
     return {
       wall,
-      x: (box.left - area.left + (wall ? 13 / 32 : .5) * box.width) / area.width,
+      x: (box.left - area.left + box.width / 2) / area.width,
       y: (box.top - area.top + box.height / 2) / area.height,
       landing: 1 - (wall ? .46 : .25) * box.height / area.height
     };
   }
 
-  function pose(name, x, y, angle) {
-    cat.dataset.pose = name;
-    cat.style.left = x * 100 + '%';
-    cat.style.top = y * 100 + '%';
-    sprite.style.transform = 'rotate(' + angle + 'deg)';
+  function pose(name, x, y, angle, progress) {
+    mascot.dataset.pose = name;
+    mascot.style.left = x * 100 + '%';
+    mascot.style.top = y * 100 + '%';
+    if (experiment.dataset.design === 'wall') {
+      naiwa.rescue(name, progress, angle, experiment.dataset.phase === 'rebuilding');
+    } else {
+      cat.style.transform = 'rotate(' + angle + 'deg)';
+    }
   }
 
   function clear() {
     if (!home) return;
     cancelAnimationFrame(frame);
+    naiwa.stop();
     delete experiment.dataset.phase;
-    delete cat.dataset.pose;
-    cat.style.left = home.left;
-    cat.style.top = home.top;
-    cat.style.translate = sprite.style.transform = '';
+    delete mascot.dataset.pose;
+    mascot.style.left = home.left;
+    mascot.style.top = home.top;
+    mascot.style.translate = cat.style.transform = '';
     beam.style.translate = beam.style.clipPath = '';
     save.hidden = true;
     status.textContent = '';
@@ -143,21 +148,22 @@ function createRescue({ experiment, beam, cat, save, paintWall, reducedMotion })
     const { wall, landing } = start;
     const pieces = fragments(wall, start.x);
     const impact = .98;
-    cat.querySelector('#bubble').textContent = '?!';
+    mascot.querySelector('#bubble').textContent = '?!';
     status.textContent = wall ? 'The climbing wall is falling.' : 'The bridge is collapsing.';
-    animate(1.56, time => {
+    // Let Naiwa sit for a second after impact before the belly laugh.
+    animate(wall ? impact + 1 : 1.56, time => {
       if (time < .18) {
         const wobble = Math.round(3 * Math.sin(time * 96));
-        beam.style.translate = cat.style.translate = wobble + 'px 0';
+        beam.style.translate = mascot.style.translate = wobble + 'px 0';
         return;
       }
-      beam.style.translate = cat.style.translate = '';
+      beam.style.translate = mascot.style.translate = '';
       drawPieces(pieces, time);
       const p = clamp((time - .18) / (impact - .18));
       if (p < 1) {
         const rise = wall ? .35 : .22;
         const y = mix(start.y, landing, p * p) - rise * 4 * p * (1 - p);
-        pose('jump', mix(start.x, .5, p), y, 17 * Math.sin(p * 2 * Math.PI));
+        pose('jump', mix(start.x, .5, p), y, 17 * Math.sin(p * 2 * Math.PI), p);
       } else {
         const t = time - impact;
         const bounce = Math.exp(-7 * t) * Math.sin(16 * t);
@@ -173,15 +179,17 @@ function createRescue({ experiment, beam, cat, save, paintWall, reducedMotion })
       spray(beam.width / 2, time - impact, wall);
     }, () => {
       experiment.dataset.phase = 'waiting';
-      cat.style.top = '100%';
-      cat.style.translate = wall ? '0 -46%' : '0 -25%';
-      sprite.style.transform = '';
+      mascot.style.top = '100%';
+      mascot.style.translate = wall ? '0 -46%' : '0 -25%';
+      cat.style.transform = '';
+      if (wall) naiwa.bellyLaugh();
       save.hidden = false;
       if (experiment.contains(previousFocus) &&
           (document.activeElement === previousFocus || document.activeElement === document.body)) {
         save.focus({ preventScroll: true });
       }
-      status.textContent = 'Choose Save me to restore the structure and the cat.';
+      status.textContent = wall ? 'Choose Save me to rescue Naiwa and rebuild the wall.'
+        : 'Choose Save me to rescue the cat and rebuild the bridge.';
     });
   }
 
@@ -191,7 +199,7 @@ function createRescue({ experiment, beam, cat, save, paintWall, reducedMotion })
     animate(.95, time => {
       const p = time / .95;
       const y = mix(end.landing, end.y, p) - 4 * p * (1 - p) * (end.wall ? .56 : 1);
-      pose('jump', mix(.5, end.x, p), y, 12 * Math.sin(2 * Math.PI * p));
+      pose('jump', mix(.5, end.x, p), y, 12 * Math.sin(2 * Math.PI * p), p);
       beam.style.clipPath = 'inset(' + 100 * (1 - clamp(p / .8)) + '% 0 0)';
     }, () => {
       clear();
